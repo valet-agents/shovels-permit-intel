@@ -1,0 +1,78 @@
+name: shovels-permit-intel
+display_name: Shovels Permit Intel
+description: >-
+  A Slack bot that answers construction-data questions on demand.
+  @mention it with an address, a contractor, or a jurisdiction —
+  it searches Shovels' nationwide permit and contractor records
+  and posts a sharp brief in-thread, with the numbers and a link
+  back to the source.
+category: research
+
+example:
+  prompt: "What's been built at 845 Market St, San Francisco in the last 5 years?"
+
+story:
+  hero: "Every U.S. building permit, one @mention away."
+  subheadline: >-
+    @mention the bot with an address, contractor, or jurisdiction.
+    It queries Shovels' nationwide permit records and posts a
+    sharp brief in-thread, linking the source.
+  steps:
+    - role: trigger
+      title: "Someone asks about a property or contractor in Slack."
+      body: >-
+        '@permits 845 Market St SF in the last 5 years' or 'tell
+        me about Webcor Builders' — @mention the bot in any
+        channel it's invited to.
+      catalog: slack
+    - role: action
+      title: "Resolves the entity. Pulls the permits."
+      body: >-
+        Maps the address, contractor, or jurisdiction in Shovels
+        and pulls matching permits or metrics — grounded in the
+        JSON the CLI returned.
+      catalog: shovels
+    - role: outcome
+      title: "Posts a 5-bullet construction brief in-thread."
+      body: >-
+        Counts, top permit types, biggest filers, recent activity —
+        plus a link to the Shovels record so anyone can verify or
+        keep digging.
+      catalog: slack
+
+connectors:
+  - catalog: shovels
+    description: >-
+      The Shovels CLI, authenticated with a Shovels API key. The
+      agent searches addresses, contractors, jurisdictions, and
+      permits across the U.S., resolves geo_ids for cities and
+      zipcodes, and reports aggregate metrics. Read-only — the
+      Shovels API itself does not expose writes.
+    slot_descriptions:
+      SHOVELS_API_KEY: >-
+        A Shovels API key from app.shovels.ai. The free trial key
+        is enough to test; upgrade to a paid plan for higher
+        credit limits.
+    ui:
+      headline: "Connect Shovels with an API key."
+      blurb: >-
+        Paste an API key from app.shovels.ai. The agent uses it
+        to search permits, contractors, and addresses across
+        every U.S. jurisdiction Shovels indexes.
+      done_note: "Shovels connected"
+
+channels:
+  - catalog: slack
+    description: >-
+      The agent gets its own Slack bot. Invite it to whichever
+      channels you want construction intel in — a deal channel,
+      a research channel, or a property-watch channel. It only
+      replies when @mentioned and only posts in the originating
+      thread.
+    ui:
+      headline: "Give Permit Intel a Slack bot."
+      blurb: >-
+        Per-agent Slack app with its own identity. Invite it to
+        a focused channel like #permits or #real-estate-research,
+        or anywhere your team asks construction-data questions.
+      done_note: "Bot ready — invite it to a channel"
